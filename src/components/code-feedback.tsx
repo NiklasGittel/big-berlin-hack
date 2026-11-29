@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useState, useSyncExternalStore, useTransition } from "react";
 import { ThumbsDown, ThumbsUp } from "lucide-react";
 import { toast } from "sonner";
 
@@ -10,6 +10,22 @@ import { Button } from "@/components/ui/button";
 type Answer = "worked" | "failed";
 
 const key = (id: string) => `shelf-outcome:${id}`;
+
+function readAnswer(id: string): Answer | null {
+  try {
+    const saved = localStorage.getItem(key(id));
+    return saved === "worked" || saved === "failed" ? saved : null;
+  } catch {
+    // Private windows and blocked storage just mean we ask again next visit.
+    return null;
+  }
+}
+
+/** Another tab answering the same deal should settle this one too. */
+function subscribe(onChange: () => void) {
+  window.addEventListener("storage", onChange);
+  return () => window.removeEventListener("storage", onChange);
+}
 
 /**
  * Asks whether the code actually paid out. The answer is a row in ClickHouse; the browser
@@ -26,20 +42,19 @@ export function CodeFeedback({
   worked: number;
   failed: number;
 }) {
-  const [answer, setAnswer] = useState<Answer | null>(null);
+  const [justAnswered, setJustAnswered] = useState<Answer | null>(null);
   const [pending, startTransition] = useTransition();
 
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(key(id));
-      if (saved === "worked" || saved === "failed") setAnswer(saved);
-    } catch {
-      // Private windows and blocked storage just mean we ask again next visit.
-    }
-  }, [id]);
+  // The server renders the question; what this browser already answered arrives on hydration.
+  const stored = useSyncExternalStore(
+    subscribe,
+    () => readAnswer(id),
+    () => null,
+  );
+  const answer = justAnswered ?? stored;
 
   function send(next: Answer) {
-    setAnswer(next);
+    setJustAnswered(next);
     try {
       localStorage.setItem(key(id), next);
     } catch {

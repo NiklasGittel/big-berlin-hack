@@ -98,8 +98,27 @@ so a burst of clicks batches server-side instead of one part per click.
 A listing never carries the code or the referral link — not in the HTML, not in the RSC
 payload, not in the list endpoint. `toListing()` in `src/lib/codes.ts` strips both, and
 `/c/<id>` is the only place that hands them over. That is also what makes the funnel real: a
-deal page records a `view` event, the copy button records a `copy`, and both live in
-`code_events` beside each other.
+deal page records a `view` event, the copy button a `copy`, and the confirmation buttons a
+`worked` or a `failed` — four event kinds in one `code_events` table.
+
+### Did it work?
+
+A referral code is only worth anything if it still pays out, so the deal page asks after the
+fact: **It worked** / **Didn't work**. Each answer is an event, counted back into the list as
+"N confirmed" and into the deal page's tiles. The browser remembers that this visitor already
+answered (localStorage, so the page stops asking); the count itself lives in ClickHouse. It is
+a trust signal, not an authentication — one person with two browsers can answer twice.
+
+```sql
+-- which companies' codes are still paying out
+SELECT c.company,
+       countIf(e.kind = 'worked') AS worked,
+       countIf(e.kind = 'failed') AS failed
+FROM code_events AS e
+JOIN codes AS c FINAL ON c.id = e.code_id
+GROUP BY c.company
+ORDER BY worked DESC;
+```
 
 ### Research with Tavily
 
