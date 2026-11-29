@@ -223,7 +223,7 @@ export async function createCode(
   return { ok: true, code: row };
 }
 
-export type EventKind = "view" | "copy" | "worked" | "failed" | "unlock";
+export type EventKind = "view" | "copy" | "worked" | "failed" | "unlock" | "sms";
 
 /**
  * Records what someone did with a code: opened its page, took the code, and afterwards came

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { ch, DATABASE } from "@/lib/clickhouse";
 import { isTavilyConfigured } from "@/lib/tavily";
+import { isVonageConfigured } from "@/lib/vonage";
 
 /** GET /api/health — is ClickHouse reachable from wherever this is running? */
 export async function GET() {
@@ -14,6 +15,7 @@ export async function GET() {
       ok: true,
       clickhouse: { url, database: DATABASE, reachable: true },
       tavily: { configured: isTavilyConfigured() },
+      vonage: { configured: isVonageConfigured() },
     });
   } catch (error) {
     return NextResponse.json(
@@ -26,6 +28,7 @@ export async function GET() {
           error: error instanceof Error ? error.message : String(error),
         },
         tavily: { configured: isTavilyConfigured() },
+        vonage: { configured: isVonageConfigured() },
       },
       { status: 503 },
     );

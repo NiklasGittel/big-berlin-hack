@@ -12,6 +12,7 @@ import { ViewTracker } from "@/components/view-tracker";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tryGetDeal, type ReferralCode } from "@/lib/codes";
 import { researchCompany } from "@/lib/tavily";
+import { isVonageConfigured } from "@/lib/vonage";
 
 export default function DealPage({ params }: PageProps<"/c/[id]">) {
   // Awaiting params is itself dynamic, so it happens inside the boundary, not above it.
@@ -66,7 +67,7 @@ async function Deal({ params }: { params: PageProps<"/c/[id]">["params"] }) {
           <h2 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
             The code
           </h2>
-          <UnlockGate id={item.id} company={item.company} />
+          <UnlockGate id={item.id} company={item.company} canText={isVonageConfigured()} />
         </div>
 
         <CodeFeedback

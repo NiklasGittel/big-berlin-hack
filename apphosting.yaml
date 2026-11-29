@@ -7,9 +7,9 @@ runConfig:
   # cpu: 1
   # memoryMiB: 512
 
-# The app talks to ClickHouse over HTTPS at request time. Cloud Run has no local ClickHouse,
-# so without these the shelf cannot read anything and every page renders its "can't reach the
-# database" state. CLICKHOUSE_URL points at a ClickHouse Cloud service (port 8443).
+  # The app talks to ClickHouse over HTTPS at request time. Cloud Run has no local ClickHouse,
+  # so without these the shelf cannot read anything and every page renders its "can't reach the
+  # database" state. CLICKHOUSE_URL points at a ClickHouse Cloud service (port 8443).
 env:
   - variable: CLICKHOUSE_URL
     value: https://zmldo8lckg.eu-central-1.aws.clickhouse.cloud:8443
@@ -31,13 +31,29 @@ env:
     secret: clickhouse-password
     availability:
       - RUNTIME
-
   # Set with `firebase apphosting:secrets:set tavily-api-key`. Without it the research
   # section on a deal page hides itself.
   - variable: TAVILY_API_KEY
     secret: tavily-api-key
     availability:
       - RUNTIME
+
+  # --- Vonage Messages API ("send to my phone") ------------------------------
+  # Set with `firebase apphosting:secrets:set vonage-api-key` / `vonage-api-secret`.
+  # Without all three of these the button is hidden instead of failing.
+  # - variable: VONAGE_API_KEY
+  #   secret: vonage-api-key
+  #   availability:
+  #     - RUNTIME
+  # - variable: VONAGE_API_SECRET
+  #   secret: vonage-api-secret
+  #   availability:
+  #     - RUNTIME
+  # The sender on the handset: E.164 digits with no leading +.
+  # - variable: VONAGE_FROM
+  #   value: "491711234567"
+  #   availability:
+  #     - RUNTIME
 
   # --- Zen by Aikido (in-app firewall) ---------------------------------------
   # Zen is not imported by any file in src/: it patches Node's own modules, so it has to be
@@ -48,7 +64,6 @@ env:
     value: -r @aikidosec/firewall/instrument
     availability:
       - RUNTIME
-
   # Without a token Zen still runs, but only in local monitoring mode — nothing reaches the
   # Aikido dashboard. Create an app under Zen in the dashboard, generate a runtime token, then:
   #   firebase apphosting:secrets:set aikido-token

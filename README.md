@@ -40,6 +40,10 @@ The database and both tables are created on first use, so there is no migration 
 | `CLICKHOUSE_PASSWORD` | empty |
 | `CLICKHOUSE_DATABASE` | `referral_shelf` |
 | `TAVILY_API_KEY` | empty — research section hidden |
+| `VONAGE_API_KEY` | empty — "send to my phone" hidden |
+| `VONAGE_API_SECRET` | empty |
+| `VONAGE_FROM` | empty — sender shown on the handset |
+| `VONAGE_API_HOST` | `api-eu.nexmo.com` |
 
 The seeded codes are examples, not working referrals; the NeoTaste and Revolut entries posted
 through the UI are real.
@@ -141,6 +145,23 @@ sides, and shows it on the deal page with its sources. Answers are cached in the
 `company_research` table for seven days, so a popular company is researched once rather than
 once per visit. Set `TAVILY_API_KEY` in `.env.local` to switch it on; without a key the
 section simply does not render.
+
+### Send to my phone with Vonage
+
+An unlocked code gets a **Send to my phone** button: `src/lib/vonage.ts` posts one SMS to the
+[Vonage Messages API](https://developer.vonage.com/en/api/messages) (`POST /v1/messages`, Basic
+auth with the key and secret, so there is no application private key to carry around). Numbers
+go out as E.164 digits with no leading `+` or `00`, which is what the API wants.
+
+The `textCode` server action takes only a code id and a phone number — the code itself is read
+back out of ClickHouse on the server, so the action cannot be used to put arbitrary text into
+an SMS — and sending is capped at three texts per number and thirty per instance per hour,
+because an action that spends money on a client-supplied number is otherwise an SMS pump. Each
+send is also an `sms` row in `code_events`, between `copy` and `worked` in the funnel.
+
+Set the three `VONAGE_*` variables to switch it on; without them the button is not rendered. On
+a Vonage trial account the recipient has to be on the dashboard's approved-number list, which
+the error path reports back as its own message.
 
 ### API
 

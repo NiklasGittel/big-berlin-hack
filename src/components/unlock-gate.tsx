@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, useTransition } from "react";
-import { ArrowUpRight, Check, Copy, Lock, Sparkles } from "lucide-react";
+import { ArrowUpRight, Check, Copy, Lock, Smartphone, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
-import { revealCode, trackCopy } from "@/app/actions";
+import { revealCode, textCode, trackCopy } from "@/app/actions";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -14,6 +14,8 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 const PRO_KEY = "shelf-pro";
 const unlockKey = (id: string) => `shelf-unlocked:${id}`;
@@ -57,10 +59,22 @@ function subscribe(onChange: () => void) {
  * so the gate is a real round trip rather than a blur you can remove in devtools — but the
  * payment is pretend: no details are collected and nothing is charged.
  */
-export function UnlockGate({ id, company }: { id: string; company: string }) {
+export function UnlockGate({
+  id,
+  company,
+  canText,
+}: {
+  id: string;
+  company: string;
+  /** False when the deployment has no Vonage credentials, so the button stays out. */
+  canText: boolean;
+}) {
   const [open, setOpen] = useState(false);
   const [revealed, setRevealed] = useState<{ code: string; url: string | null } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [smsOpen, setSmsOpen] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [sending, setSending] = useState(false);
   const [pending, startTransition] = useTransition();
 
   // The server always renders the locked state; what this browser already bought arrives on
@@ -121,6 +135,18 @@ export function UnlockGate({ id, company }: { id: string; company: string }) {
     }
   }
 
+  async function sendToPhone() {
+    setSending(true);
+    const result = await textCode(id, phone);
+    setSending(false);
+    if (!result.ok) {
+      toast.error(result.error);
+      return;
+    }
+    setSmsOpen(false);
+    toast.success("On its way — check your phone.");
+  }
+
   if (revealed) {
     return (
       <>
@@ -133,17 +159,87 @@ export function UnlockGate({ id, company }: { id: string; company: string }) {
             {copied ? "Copied" : "Copy code"}
           </Button>
         </div>
-        {revealed.url ? (
-          <a
-            href={revealed.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#efefef] px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-[#e2e2e2]"
-          >
-            Open {company}
-            <ArrowUpRight className="size-4" />
-          </a>
-        ) : null}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {revealed.url ? (
+            <a
+              href={revealed.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#efefef] px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-[#e2e2e2]"
+            >
+              Open {company}
+              <ArrowUpRight className="size-4" />
+            </a>
+          ) : null}
+          {canText ? (
+            <button
+              type="button"
+              onClick={() => setSmsOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#efefef] px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-[#e2e2e2]"
+            >
+              <Smartphone className="size-4" />
+              Send to my phone
+            </button>
+          ) : null}
+        </div>
+
+        <Dialog open={smsOpen} onOpenChange={setSmsOpen}>
+          <DialogContent className="rounded-3xl sm:max-w-sm">
+            <DialogHeader>
+              <DialogTitle className="text-xl font-semibold tracking-tight">
+                Text me the {company} code
+              </DialogTitle>
+              <DialogDescription>
+                The code arrives as one SMS, so you have it when you are standing in the app
+                itself.
+              </DialogDescription>
+            </DialogHeader>
+
+            <form
+              className="grid gap-3"
+              onSubmit={(event) => {
+                event.preventDefault();
+                void sendToPhone();
+              }}
+            >
+              <div className="grid gap-1.5">
+                <Label htmlFor="phone">Mobile number</Label>
+                <Input
+                  id="phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="+49 171 1234567"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  required
+                />
+                <p className="text-muted-foreground text-xs">
+                  Include the country code. The number is used for this one text and nothing else.
+                </p>
+              </div>
+              <Button
+                type="submit"
+                disabled={sending || phone.trim().length < 6}
+                className="h-11 rounded-full font-semibold"
+              >
+                {sending ? "Sending…" : "Send the text"}
+              </Button>
+              <p className="text-muted-foreground text-center text-xs">
+                Sent with the{" "}
+                <a
+                  href="https://developer.vonage.com/en/api/messages"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium underline underline-offset-2"
+                >
+                  Vonage Messages API
+                </a>
+                .
+              </p>
+            </form>
+          </DialogContent>
+        </Dialog>
       </>
     );
   }
