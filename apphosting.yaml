@@ -60,10 +60,16 @@ env:
   # preloaded into the server process before Next.js starts. On Cloud Run the only hook into
   # the start command is NODE_OPTIONS. next.config.ts keeps the package in the standalone
   # output so this path resolves; without that the server would exit on boot.
-  - variable: NODE_OPTIONS
-    value: -r @aikidosec/firewall/instrument
-    availability:
-      - RUNTIME
+  # DISABLED FOR THE DEMO. The build succeeds with this set, but the container never starts
+  # serving: App Hosting replaces next.config.ts with its own overrides during the build
+  # ("Successfully created next.config.ts with Firebase App Hosting overrides"), which drops
+  # outputFileTracingIncludes, so @aikidosec/firewall is missing from .next/standalone and
+  # `node -r @aikidosec/firewall/instrument server.js` exits before it can listen.
+  # Zen still runs locally through the dev and start scripts.
+  # - variable: NODE_OPTIONS
+  #   value: -r @aikidosec/firewall/instrument
+  #   availability:
+  #     - RUNTIME
   # Without a token Zen still runs, but only in local monitoring mode — nothing reaches the
   # Aikido dashboard. Create an app under Zen in the dashboard, generate a runtime token, then:
   #   firebase apphosting:secrets:set aikido-token
