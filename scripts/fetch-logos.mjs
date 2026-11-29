@@ -25,6 +25,7 @@ const WANTED = [
   ["Too Good To Go", "Too Good To Go", "Too Good To Go"],
   ["Vinted", "Vinted", "Vinted"],
   ["Back Market", "Back Market", "Back Market"],
+  ["Claude", "Claude by Anthropic", "Anthropic"],
   ["Notion", "Notion notes", "Notion Labs"],
   ["Dropbox", "Dropbox", "Dropbox"],
   ["Tesla", "Tesla", "Tesla"],

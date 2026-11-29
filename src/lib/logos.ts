@@ -20,6 +20,7 @@ export const LOGOS: Record<string, string> = {
   "Too Good To Go": "/logos/too-good-to-go.png",
   "Vinted": "/logos/vinted.png",
   "Back Market": "/logos/back-market.png",
+  "Claude": "/logos/claude.png",
   "Notion": "/logos/notion.png",
   "Dropbox": "/logos/dropbox.png",
   "Tesla": "/logos/tesla.png",

@@ -40,6 +40,7 @@ export const CATALOG: { name: string; category: Category }[] = [
   { name: "Too Good To Go", category: "Food" },
   { name: "Vinted", category: "Shopping" },
   { name: "Back Market", category: "Shopping" },
+  { name: "Claude", category: "Software" },
   { name: "Notion", category: "Software" },
   { name: "Dropbox", category: "Software" },
   { name: "Raycast", category: "Software" },
