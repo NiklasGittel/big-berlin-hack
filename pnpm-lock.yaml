@@ -166,6 +166,9 @@ importers:
 
   .:
     dependencies:
+      '@aikidosec/firewall':
+        specifier: 1.9.1
+        version: 1.9.1
       '@clickhouse/client':
         specifier: ^1.25.0
         version: 1.25.0
@@ -229,6 +232,10 @@ importers:
         version: 5.9.3
 
 packages:
+
+  '@aikidosec/firewall@1.9.1':
+    resolution: {integrity: sha512-Hc0YepU9uLdFBW3DCA1mNxgWKfXHArhTXTJks7dM2PLaa/4YwgaNf1veLJwR6onN6htFuQumC24YdaSawzWJzg==}
+    engines: {node: '>=16'}
 
   '@alloc/quick-lru@5.3.0':
     resolution: {integrity: sha512-U4+70Pc5ZS9osnCBCE5Jha/ciHM+Yp+CNMNC/7HvYbNRk1Ldd+f7qO65W5qfhu/TCv+/ozljlXXe9Nj8419DMA==}
@@ -3588,6 +3595,8 @@ packages:
     resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
+
+  '@aikidosec/firewall@1.9.1': {}
 
   '@alloc/quick-lru@5.3.0': {}
 

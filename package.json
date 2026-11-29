@@ -3,14 +3,16 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "NODE_OPTIONS='-r @aikidosec/firewall/instrument' next dev",
     "build": "next build",
-    "start": "next start",
+    "start": "cd .next/standalone && NODE_OPTIONS='-r @aikidosec/firewall/instrument' node server.js",
     "lint": "eslint",
     "seed": "node scripts/seed.mjs",
-    "logos": "node scripts/fetch-logos.mjs"
+    "logos": "node scripts/fetch-logos.mjs",
+    "prestart": "cp -r public .next/standalone/ && cp -r .next/static .next/standalone/.next/"
   },
   "dependencies": {
+    "@aikidosec/firewall": "1.9.1",
     "@clickhouse/client": "^1.25.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
