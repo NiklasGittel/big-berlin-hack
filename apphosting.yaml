@@ -7,18 +7,34 @@ runConfig:
   # cpu: 1
   # memoryMiB: 512
 
-# Environment variables and secrets.
-# env:
-  # Configure environment variables.
-  # See https://firebase.google.com/docs/app-hosting/configure#user-defined-environment
-  # - variable: MESSAGE
-  #   value: Hello world!
-  #   availability:
-  #     - BUILD
-  #     - RUNTIME
+# The app talks to ClickHouse over HTTPS at request time. Cloud Run has no local ClickHouse,
+# so without these the shelf cannot read anything and every page renders its "can't reach the
+# database" state. CLICKHOUSE_URL points at a ClickHouse Cloud service (port 8443).
+env:
+  - variable: CLICKHOUSE_URL
+    value: https://zmldo8lckg.eu-central-1.aws.clickhouse.cloud:8443
+    availability:
+      - RUNTIME
 
-  # Grant access to secrets in Cloud Secret Manager.
-  # You can create secrets with the CLI command `firebase apphosting:secrets:set <secretName>`.
-  # See https://firebase.google.com/docs/app-hosting/configure#secret-parameters
-  # - variable: MY_SECRET
-  #   secret: mySecretRef
+  - variable: CLICKHOUSE_USER
+    value: default
+    availability:
+      - RUNTIME
+
+  - variable: CLICKHOUSE_DATABASE
+    value: referral_shelf
+    availability:
+      - RUNTIME
+
+  # Set with `firebase apphosting:secrets:set clickhouse-password`.
+  - variable: CLICKHOUSE_PASSWORD
+    secret: clickhouse-password
+    availability:
+      - RUNTIME
+
+  # Research on the deal pages stays hidden until this exists:
+  #   firebase apphosting:secrets:set tavily-api-key
+  # - variable: TAVILY_API_KEY
+  #   secret: tavily-api-key
+  #   availability:
+  #     - RUNTIME

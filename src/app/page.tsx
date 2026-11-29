@@ -1,9 +1,10 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
 
+import { DatabaseDown } from "@/components/database-down";
 import { Shelf } from "@/components/shelf";
 import { Skeleton } from "@/components/ui/skeleton";
-import { listCodes, toListing } from "@/lib/codes";
+import { toListing, tryListCodes } from "@/lib/codes";
 
 export default function Home() {
   return (
@@ -16,8 +17,11 @@ export default function Home() {
 async function ShelfData() {
   // The shelf changes whenever someone posts, so read it per request rather than at build time.
   await connection();
-  const codes = await listCodes();
-  return <Shelf codes={codes.map(toListing)} />;
+
+  const result = await tryListCodes();
+  if (!result.ok) return <DatabaseDown detail={result.error} />;
+
+  return <Shelf codes={result.data.map(toListing)} />;
 }
 
 function ShelfSkeleton() {

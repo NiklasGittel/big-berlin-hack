@@ -6,10 +6,11 @@ import { ArrowLeft, ArrowUpRight, ChevronRight, Sparkles } from "lucide-react";
 
 import { ago, CompanyIcon } from "@/components/code-card";
 import { CodeFeedback } from "@/components/code-feedback";
+import { DatabaseDown } from "@/components/database-down";
 import { CopyCode } from "@/components/copy-code";
 import { ViewTracker } from "@/components/view-tracker";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getCode, otherCodesFor, type ReferralCode } from "@/lib/codes";
+import { tryGetDeal, type ReferralCode } from "@/lib/codes";
 import { researchCompany } from "@/lib/tavily";
 
 export default function DealPage({ params }: PageProps<"/c/[id]">) {
@@ -24,10 +25,12 @@ export default function DealPage({ params }: PageProps<"/c/[id]">) {
 async function Deal({ params }: { params: PageProps<"/c/[id]">["params"] }) {
   await connection();
   const { id } = await params;
-  const item = await getCode(id);
-  if (!item) notFound();
 
-  const others = await otherCodesFor(item.company, item.id);
+  const result = await tryGetDeal(id);
+  if (!result.ok) return <DatabaseDown detail={result.error} />;
+
+  const { item, others } = result.data;
+  if (!item) notFound();
 
   return (
     <>

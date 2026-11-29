@@ -89,7 +89,13 @@ async function ensureSchema(): Promise<void> {
 /** The shared client, with the schema guaranteed to exist. */
 export async function ch(): Promise<ClickHouseClient> {
   schema ??= ensureSchema();
-  await schema;
+  try {
+    await schema;
+  } catch (error) {
+    // A failed bootstrap must not be cached forever: the database may just be starting.
+    schema = null;
+    throw error;
+  }
   client ??= connect(DATABASE);
   return client;
 }

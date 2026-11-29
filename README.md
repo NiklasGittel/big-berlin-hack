@@ -146,8 +146,30 @@ curl -X POST http://localhost:3000/api/codes \
 Validation lives in `createCode`, so the form and the API reject the same things
 (missing fields, over-long values, a landing page that is not `https://`).
 
-## Deploying
+## Deploying (Firebase App Hosting)
 
-The app is stateless now, so any host works — Vercel included. Create a ClickHouse Cloud
-service, set the four `CLICKHOUSE_*` variables, and the schema bootstraps itself on the first
-request. Nothing is written to the filesystem.
+The app is stateless, so the only thing a deploy needs is a ClickHouse it can reach over the
+network. **The container has no local ClickHouse**, so a deploy without `CLICKHOUSE_URL` falls
+back to `http://localhost:8123`, finds nothing, and every page renders the "can't reach its
+database" state. `GET /api/health` says exactly which URL it tried and why it failed — check
+it first whenever a deployed build looks broken.
+
+1. Create a ClickHouse Cloud service and copy its HTTPS endpoint (port 8443).
+2. Put the password and the Tavily key in Secret Manager:
+
+   ```bash
+   firebase apphosting:secrets:set clickhouse-password
+   firebase apphosting:secrets:set tavily-api-key
+   ```
+
+3. In `apphosting.yaml`, set `CLICKHOUSE_URL` to your endpoint and uncomment the two secret
+   blocks.
+4. Push. The database and tables bootstrap themselves on the first request, so there is no
+   migration step — but run `pnpm seed` against the cloud service if you want demo rows:
+
+   ```bash
+   CLICKHOUSE_URL=https://....clickhouse.cloud:8443 CLICKHOUSE_PASSWORD=... pnpm seed
+   ```
+
+Any other host works the same way: set the four `CLICKHOUSE_*` variables. Nothing is written
+to the filesystem.

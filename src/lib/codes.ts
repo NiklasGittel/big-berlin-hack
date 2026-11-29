@@ -242,3 +242,32 @@ export async function recordEvent(id: string, kind: EventKind): Promise<void> {
     clickhouse_settings: { async_insert: 1, wait_for_async_insert: 0 },
   });
 }
+
+/** A read that is allowed to fail: the pages render a "database down" state instead of throwing. */
+export type ReadResult<T> = { ok: true; data: T } | { ok: false; error: string };
+
+function failed(error: unknown): { ok: false; error: string } {
+  const message = error instanceof Error ? error.message : String(error);
+  console.error("[clickhouse] read failed:", message);
+  return { ok: false, error: message };
+}
+
+export async function tryListCodes(): Promise<ReadResult<ReferralCode[]>> {
+  try {
+    return { ok: true, data: await listCodes() };
+  } catch (error) {
+    return failed(error);
+  }
+}
+
+export async function tryGetDeal(
+  id: string,
+): Promise<ReadResult<{ item: ReferralCode | null; others: ReferralCode[] }>> {
+  try {
+    const item = await getCode(id);
+    const others = item ? await otherCodesFor(item.company, item.id) : [];
+    return { ok: true, data: { item, others } };
+  } catch (error) {
+    return failed(error);
+  }
+}
