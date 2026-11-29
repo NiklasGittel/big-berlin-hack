@@ -32,9 +32,35 @@ env:
     availability:
       - RUNTIME
 
-  # Research on the deal pages stays hidden until this exists:
-  #   firebase apphosting:secrets:set tavily-api-key
-  # - variable: TAVILY_API_KEY
-  #   secret: tavily-api-key
+  # Set with `firebase apphosting:secrets:set tavily-api-key`. Without it the research
+  # section on a deal page hides itself.
+  - variable: TAVILY_API_KEY
+    secret: tavily-api-key
+    availability:
+      - RUNTIME
+
+  # --- Zen by Aikido (in-app firewall) ---------------------------------------
+  # Zen is not imported by any file in src/: it patches Node's own modules, so it has to be
+  # preloaded into the server process before Next.js starts. On Cloud Run the only hook into
+  # the start command is NODE_OPTIONS. next.config.ts keeps the package in the standalone
+  # output so this path resolves; without that the server would exit on boot.
+  - variable: NODE_OPTIONS
+    value: -r @aikidosec/firewall/instrument
+    availability:
+      - RUNTIME
+
+  # Without a token Zen still runs, but only in local monitoring mode — nothing reaches the
+  # Aikido dashboard. Create an app under Zen in the dashboard, generate a runtime token, then:
+  #   firebase apphosting:secrets:set aikido-token
+  # - variable: AIKIDO_TOKEN
+  #   secret: aikido-token
+  #   availability:
+  #     - RUNTIME
+
+  # Zen detects and reports but changes nothing until this is true. Turn it on only after the
+  # dashboard has shown clean traffic for a while: it makes Zen return 500s on a detected
+  # attack and 429s on a rate-limited route.
+  # - variable: AIKIDO_BLOCK
+  #   value: "true"
   #   availability:
   #     - RUNTIME
