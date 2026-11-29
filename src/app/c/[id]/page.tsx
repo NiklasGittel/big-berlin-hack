@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowUpRight, ChevronRight, Sparkles } from "lucide-react";
 import { ago, CompanyIcon } from "@/components/code-card";
 import { CodeFeedback } from "@/components/code-feedback";
 import { DatabaseDown } from "@/components/database-down";
-import { CopyCode } from "@/components/copy-code";
+import { UnlockGate } from "@/components/unlock-gate";
 import { ViewTracker } from "@/components/view-tracker";
 import { Skeleton } from "@/components/ui/skeleton";
 import { tryGetDeal, type ReferralCode } from "@/lib/codes";
@@ -66,18 +66,7 @@ async function Deal({ params }: { params: PageProps<"/c/[id]">["params"] }) {
           <h2 className="text-muted-foreground mb-2 text-xs font-semibold tracking-wide uppercase">
             The code
           </h2>
-          <CopyCode id={item.id} code={item.code} company={item.company} />
-          {item.url ? (
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#efefef] px-4 py-2.5 text-sm font-semibold transition-colors hover:bg-[#e2e2e2]"
-            >
-              Open {item.company}
-              <ArrowUpRight className="size-4" />
-            </a>
-          ) : null}
+          <UnlockGate id={item.id} company={item.company} />
         </div>
 
         <CodeFeedback

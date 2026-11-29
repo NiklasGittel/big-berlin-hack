@@ -101,6 +101,20 @@ payload, not in the list endpoint. `toListing()` in `src/lib/codes.ts` strips bo
 deal page records a `view` event, the copy button a `copy`, and the confirmation buttons a
 `worked` or a `failed` — four event kinds in one `code_events` table.
 
+### The paywall is fake, and the gate is not
+
+Taking a code costs €1.49, or €4.99 a month for Shelf Pro — except nothing is charged, no
+card details are asked for, and picking a plan only writes a flag to localStorage. It is a
+prototype of the business model, labelled as such in the dialog.
+
+What is real is the gate: the code is not in the page until `revealCode()` hands it over, so
+"unlocking" is a server round trip rather than a blur you can delete in devtools. That round
+trip writes an `unlock` event, which sits between `view` and `copy` in the funnel.
+
+**Posting is free and stays free.** The submit dialog has no gate, and the paywall points at
+it twice — contributing supply is the thing the marketplace is short of, so charging for it
+would be backwards.
+
 ### Did it work?
 
 A referral code is only worth anything if it still pays out, so the deal page asks after the
