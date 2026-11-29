@@ -1,36 +1,134 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Referral Shelf
 
-## Getting Started
+A two-sided marketplace for referral codes from apps like Revolut, N26 or Trade Republic.
+One side posts a code, the other side browses by company and copies one before signing up.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router, React 19, Server Actions)
+- Tailwind CSS v4 + shadcn/ui (`radix-nova` style)
+- ClickHouse via `@clickhouse/client` — `codes` in a ReplacingMergeTree, copies as append-only events
+
+## Design
+
+Pinterest layout, Apple typography, light mode only. Text is set in the system stack, so
+Apple devices render San Francisco and everyone else falls back to Inter; headings get
+Apple's tighter tracking and semibold weights rather than heavy ones. White chrome,
+`#e60023` on the one red call to action, `#efefef` fills instead of borders, and pill-shaped
+controls throughout. Codes are a single centred list: each row carries the company's real
+app icon, the perk, the code and a copy button. Red is reserved for "Share a code" in the
+header so the list stays quiet. The palette lives in
+`src/app/globals.css`; `.dark` holds the same values as `:root`, so no stray class can flip
+the page into a dark theme.
+
+## Run it
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
+docker compose up -d   # ClickHouse on :8123, data in a named volume
+pnpm seed              # optional: six demo codes so the grid has something in it
+pnpm dev               # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The database and both tables are created on first use, so there is no migration step. Copy
+`.env.example` to `.env.local` to point at ClickHouse Cloud instead of the local container:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Variable | Default |
+| --- | --- |
+| `CLICKHOUSE_URL` | `http://localhost:8123` |
+| `CLICKHOUSE_USER` | `default` |
+| `CLICKHOUSE_PASSWORD` | empty |
+| `CLICKHOUSE_DATABASE` | `referral_shelf` |
+| `TAVILY_API_KEY` | empty — research section hidden |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The seeded codes are examples, not working referrals; the NeoTaste and Revolut entries posted
+through the UI are real.
 
-## Learn More
+### App icons
 
-To learn more about Next.js, take a look at the following resources:
+`pnpm logos` pulls each company's icon from the App Store (matched on publisher name, saved to
+`public/logos/`) and regenerates `src/lib/logos.ts`. A company with no icon falls back to a
+coloured monogram, so adding one to `src/lib/catalog.ts` and re-running the script is all it
+takes.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### Why these two tables
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```sql
+codes       ReplacingMergeTree(version) ORDER BY id   -- one row per code, re-posts collapse
+code_events MergeTree PARTITION BY toYYYYMM(at)       -- one row per copy, never updated
+```
 
-## Deploy on Vercel
+ClickHouse is built for appends, not for `UPDATE … SET copies = copies + 1`. So taking a code
+writes an event and the shelf aggregates it in the read query, which also leaves a real funnel
+to query later — most-taken companies, copies per day, which perks convert:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```sql
+SELECT c.company, count() AS taken
+FROM code_events AS e
+JOIN codes AS c FINAL ON c.id = e.code_id
+WHERE e.kind = 'copy'
+GROUP BY c.company
+ORDER BY taken DESC;
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Reads use `FINAL` so a replaced row never shows twice; copy events go in with `async_insert`,
+so a burst of clicks batches server-side instead of one part per click.
+
+## How it works
+
+| Path | Purpose |
+| --- | --- |
+| `src/lib/catalog.ts` | Categories and the list of apps with public referral programmes (autocomplete + category pre-fill) |
+| `src/lib/clickhouse.ts` | ClickHouse client, database and table bootstrap |
+| `src/lib/codes.ts` | Read, validate and write codes |
+| `src/app/actions.ts` | Server actions: `submitCode`, `trackCopy` |
+| `src/app/page.tsx` | Per-request read of the shelf, streamed into a Suspense boundary |
+| `src/components/shelf.tsx` | Search, company chips, category and sort filters, masonry grid |
+| `src/components/code-card.tsx` | One list row: app icon, perk, link to the deal page |
+| `src/app/c/[id]/page.tsx` | The deal page: the code itself, conditions, Tavily research, stats |
+| `src/lib/tavily.ts` | Company research through Tavily, cached in ClickHouse for a week |
+| `scripts/seed.mjs` | `pnpm seed` — demo rows for the list |
+| `scripts/fetch-logos.mjs` | `pnpm logos` — downloads app icons, writes `src/lib/logos.ts` |
+| `docker-compose.yml` | Local ClickHouse 25.8 |
+| `src/components/submit-code-dialog.tsx` | The submission form |
+| `src/app/api/codes/route.ts` | JSON API, so another client can read or post codes |
+
+### Codes are behind the deal page
+
+A listing never carries the code or the referral link — not in the HTML, not in the RSC
+payload, not in the list endpoint. `toListing()` in `src/lib/codes.ts` strips both, and
+`/c/<id>` is the only place that hands them over. That is also what makes the funnel real: a
+deal page records a `view` event, the copy button records a `copy`, and both live in
+`code_events` beside each other.
+
+### Research with Tavily
+
+`src/lib/tavily.ts` asks Tavily what each company's referral programme actually gives both
+sides, and shows it on the deal page with its sources. Answers are cached in the
+`company_research` table for seven days, so a popular company is researched once rather than
+once per visit. Set `TAVILY_API_KEY` in `.env.local` to switch it on; without a key the
+section simply does not render.
+
+### API
+
+```bash
+# list, with optional company / category / q filters (no codes in the response)
+curl 'http://localhost:3000/api/codes?company=Revolut'
+
+# one deal, code and referral link included
+curl 'http://localhost:3000/api/codes/<id>'
+
+# post one
+curl -X POST http://localhost:3000/api/codes \
+  -H 'content-type: application/json' \
+  -d '{"company":"Revolut","category":"Banking","perk":"We both get €10","code":"NIKLASR2026"}'
+```
+
+Validation lives in `createCode`, so the form and the API reject the same things
+(missing fields, over-long values, a landing page that is not `https://`).
+
+## Deploying
+
+The app is stateless now, so any host works — Vercel included. Create a ClickHouse Cloud
+service, set the four `CLICKHOUSE_*` variables, and the schema bootstraps itself on the first
+request. Nothing is written to the filesystem.
