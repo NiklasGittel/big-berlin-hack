@@ -44,7 +44,7 @@ async function Deal({ params }: { params: PageProps<"/c/[id]">["params"] }) {
             className="inline-flex items-center gap-1.5 rounded-full bg-[#efefef] py-2 pr-4 pl-3 text-sm font-semibold transition-colors hover:bg-[#e2e2e2]"
           >
             <ArrowLeft className="size-4" />
-            Shelf
+            All codes
           </Link>
         </div>
       </header>

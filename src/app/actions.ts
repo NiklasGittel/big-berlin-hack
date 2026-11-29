@@ -43,7 +43,7 @@ export type RevealResult =
  */
 export async function revealCode(id: string): Promise<RevealResult> {
   const item = await getCode(id);
-  if (!item) return { ok: false, error: "That code is no longer on the shelf." };
+  if (!item) return { ok: false, error: "That code is no longer listed." };
 
   await recordEvent(id, "unlock");
   revalidatePath(`/c/${id}`);
@@ -67,14 +67,14 @@ export async function textCode(id: string, phone: string): Promise<TextResult> {
   if (!to) return { ok: false, error: "Add your number with its country code, like +49 171 1234567." };
 
   const item = await getCode(id);
-  if (!item) return { ok: false, error: "That code is no longer on the shelf." };
+  if (!item) return { ok: false, error: "That code is no longer listed." };
 
   const allowed = allowSend(to);
   if (!allowed.ok) return allowed;
 
   // Kept short on purpose: one 160-character SMS segment, code first so it is readable in the
   // notification without opening the message.
-  const text = [`${item.company} code: ${item.code}`, item.url, "— Referral Shelf"]
+  const text = [`${item.company} code: ${item.code}`, item.url, "— usemycode.co"]
     .filter(Boolean)
     .join("\n");
 

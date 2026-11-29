@@ -10,9 +10,9 @@ export function DatabaseDown({ detail }: { detail?: string }) {
       <span className="grid size-12 place-items-center rounded-full bg-[#efefef]">
         <DatabaseZap className="size-5" />
       </span>
-      <h1 className="mt-4 text-xl font-semibold">The shelf can&apos;t reach its database</h1>
+      <h1 className="mt-4 text-xl font-semibold">usemycode can&apos;t reach its database</h1>
       <p className="text-muted-foreground mt-2 text-sm leading-relaxed">
-        Referral Shelf stores every code in ClickHouse. Nothing is lost — the app just
+        usemycode stores every code in ClickHouse. Nothing is lost — the app just
         can&apos;t read it right now.
       </p>
       <p className="text-muted-foreground mt-4 rounded-2xl bg-[#f7f7f7] px-4 py-3 text-left text-xs leading-relaxed">

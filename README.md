@@ -1,4 +1,4 @@
-# Referral Shelf
+# usemycode
 
 A two-sided marketplace for referral codes from apps like Revolut, N26 or Trade Republic.
 One side posts a code, the other side browses by company and copies one before signing up.
@@ -107,7 +107,7 @@ deal page records a `view` event, the copy button a `copy`, and the confirmation
 
 ### The paywall is fake, and the gate is not
 
-Taking a code costs €1.49, or €4.99 a month for Shelf Pro — except nothing is charged, no
+Taking a code costs €1.49, or €4.99 a month for usemycode Pro — except nothing is charged, no
 card details are asked for, and picking a plan only writes a flag to localStorage. It is a
 prototype of the business model, labelled as such in the dialog.
 

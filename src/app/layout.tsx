@@ -17,9 +17,9 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Referral Shelf",
+  title: "usemycode",
   description:
-    "A two-sided shelf for app referral codes: browse and copy by company, or post your own.",
+    "Referral codes for apps like Revolut, N26 or Trade Republic: browse and copy by company, or post your own.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

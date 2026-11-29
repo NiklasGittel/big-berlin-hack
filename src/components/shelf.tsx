@@ -71,9 +71,9 @@ export function Shelf({ codes }: { codes: CodeListing[] }) {
             aria-hidden
             className="bg-primary text-primary-foreground grid size-10 flex-none place-items-center rounded-full text-lg font-semibold"
           >
-            R
+            U
           </span>
-          <span className="hidden text-base font-semibold tracking-tight sm:block">Referral Shelf</span>
+          <span className="hidden text-base font-semibold tracking-tight sm:block">usemycode</span>
 
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute top-1/2 left-4 size-4 -translate-y-1/2 text-[#767676]" />
@@ -171,8 +171,8 @@ export function Shelf({ codes }: { codes: CodeListing[] }) {
 
         {codes.length === 0 ? (
           <EmptyState
-            title="Nothing on the shelf yet"
-            body="Referral Shelf has two sides: people with a code to give away, and people who want one before they sign up. Post the first code and it shows up here for everyone."
+            title="No codes yet"
+            body="usemycode has two sides: people with a code to give away, and people who want one before they sign up. Post the first code and it shows up here for everyone."
             action={<SubmitCodeDialog companies={companyNames} />}
           />
         ) : visible.length === 0 ? (

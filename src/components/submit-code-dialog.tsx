@@ -63,7 +63,7 @@ export function SubmitCodeDialog({
         setForm(EMPTY);
         setError(null);
         setOpen(false);
-        toast.success("Posted to the shelf");
+        toast.success("Your code is live");
       } else {
         setError(result.error);
       }
@@ -204,7 +204,7 @@ export function SubmitCodeDialog({
               Cancel
             </Button>
             <Button type="submit" className="rounded-full px-5 font-semibold" disabled={pending}>
-              {pending ? "Posting…" : "Post to the shelf"}
+              {pending ? "Posting…" : "Post the code"}
             </Button>
           </DialogFooter>
         </form>

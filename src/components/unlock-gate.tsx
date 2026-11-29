@@ -34,8 +34,8 @@ const PLANS: Plan[] = [
     id: "pro",
     price: "€4.99",
     per: "a month",
-    title: "Shelf Pro",
-    blurb: "Every code on the shelf, including the ones posted next week.",
+    title: "usemycode Pro",
+    blurb: "Every code on the site, including the ones posted next week.",
   },
 ];
 
@@ -118,7 +118,7 @@ export function UnlockGate({
     setOpen(false);
     startTransition(async () => {
       await fetchCode();
-      toast.success(plan.id === "pro" ? "Shelf Pro unlocked (demo)" : "Code unlocked (demo)");
+      toast.success(plan.id === "pro" ? "usemycode Pro unlocked (demo)" : "Code unlocked (demo)");
     });
   }
 
